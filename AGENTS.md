@@ -11,9 +11,9 @@ Este archivo define las reglas obligatorias que todo agente de IA debe seguir al
 ## 1. Flujo de Ramas y Pull Requests (Git Flow Estricto)
 
 1. **Ramas permanentes gemelas**: `develop` (integración) y `main` (producción) deben mantenerse como ramas gemelas al finalizar cada ciclo de desarrollo.
-2. **Ramas nacidas de `develop`**: Todo nuevo trabajo (`feat/`, `fix/`, `docs/`, `refactor/`, `chore/`) **debe** desarrollarse en una rama nueva creada a partir de `develop`:
-   - `feat/<nombre-corto>` — nueva funcionalidad
-   - `fix/<nombre-corto>` — corrección de bug
+2. **Ramas nacidas de `develop`**: Todo nuevo trabajo (`feature/`, `fixes/`, `docs/`, `refactor/`, `chore/`) **debe** desarrollarse en una rama nueva creada a partir de `develop`:
+   - `feature/<nombre-corto>` — nueva funcionalidad
+   - `fixes/<nombre-corto>` — corrección de bug
    - `docs/<nombre-corto>` — documentación
    - `refactor/<nombre-corto>` — refactorización sin cambio funcional
    - `chore/<nombre-corto>` — mantenimiento, dependencias o configuración
@@ -21,7 +21,7 @@ Este archivo define las reglas obligatorias que todo agente de IA debe seguir al
 4. **Integración en dos pasos vía PR**:
    - Paso 1: Abrir **Pull Request** desde la rama de trabajo hacia `develop` y mergearlo tras validar.
    - Paso 2: Abrir **Pull Request** desde `develop` hacia `main` para liberar a producción.
-5. **Conventional Commits**: Usar prefijos estándar (`feat:`, `fix:`, `docs:`, `refactor:`, `chore:`) con alcance opcional (ej. `feat(skills): ...`) y descripción clara en español.
+5. **Conventional Commits**: Usar prefijos estándar (`feature:`, `fix:`, `docs:`, `refactor:`, `chore:`) con alcance opcional (ej. `feature(skills): ...`) y descripción clara en español.
 
 ---
 
