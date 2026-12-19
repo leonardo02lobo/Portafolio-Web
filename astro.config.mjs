@@ -9,7 +9,7 @@ import tailwindcss from '@tailwindcss/vite';
 
 // https://astro.build/config
 export default defineConfig({
-  site: 'https://portafolio-web-mmtl.vercel.app',
+  site: 'https://leonardolobo.vercel.app',
   output: 'server',
   adapter: vercel({}),
   integrations: [mdx(), sitemap()],
