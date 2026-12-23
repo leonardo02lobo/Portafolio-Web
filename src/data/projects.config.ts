@@ -57,5 +57,22 @@ export const projectsConfig = {
                 "Juego de invasores espaciales desarrollado en Java junto a Java Swing. Incluye mecánicas de juego y sistema de puntuación.",
             skills: ["Java", "Java Swing"],
         },
+        "Personal-Projects-Odoo": {
+            description:
+                "Colección de módulos y personalizaciones desarrolladas sobre Odoo para automatizar procesos de negocio.",
+            skills: ["Odoo", "Python"],
+        },
+        "Dining-System-UNET-Backend": {
+            // Demo en Vercel inactiva (HTTP 503).
+            homepage: null,
+        },
+        "Dining-System-UNET-Front": {
+            // Demo en Vercel inactiva (HTTP 503).
+            homepage: null,
+        },
+        "HWC-Frontend-Integrations": {
+            // Demo en Vercel inactiva (HTTP 503).
+            homepage: null,
+        },
     },
 } satisfies ProjectsConfig;
