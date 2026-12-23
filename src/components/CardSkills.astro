@@ -1,22 +1,35 @@
 ---
 interface Props {
+    id: string;
     title: string;
     description: string;
+    projectCount: number;
 }
 
-const { title, description } = Astro.props as Props;
+const { id, title, description, projectCount } = Astro.props as Props;
 ---
 
-<article
-    class="flex flex-col gap-4 rounded-md border border-line bg-canvas p-5 transition hover:border-accent/50 sm:flex-row sm:items-start"
+<button
+    type="button"
+    data-skill-trigger={id}
+    data-active="false"
+    aria-pressed="false"
+    aria-expanded="false"
+    aria-controls="skill-inspector"
+    class="group flex w-full cursor-pointer flex-col gap-4 rounded-md border border-line bg-canvas p-5 text-left transition hover:border-accent/50 data-[active=true]:border-accent data-[active=true]:bg-raised sm:flex-row sm:items-start"
 >
     <div class="flex shrink-0 items-center gap-3 text-fg">
         <slot />
     </div>
-    <div>
-        <h3 class="mb-1.5 text-base font-bold text-accent-2 sm:text-lg">
-            <span class="text-accent" aria-hidden="true">▸ </span>{title}
-        </h3>
+    <div class="min-w-0 flex-1">
+        <div class="mb-1.5 flex items-center justify-between gap-2">
+            <h3 class="text-base font-bold text-accent-2 sm:text-lg">
+                <span class="text-accent" aria-hidden="true">▸ </span>{title}
+            </h3>
+            <span class="shrink-0 text-xs text-dim transition group-hover:text-accent group-data-[active=true]:text-accent">
+                {projectCount > 0 ? `[${projectCount}]` : "[info]"}
+            </span>
+        </div>
         <p class="text-sm leading-relaxed text-fg/80">{description}</p>
     </div>
-</article>
+</button>
