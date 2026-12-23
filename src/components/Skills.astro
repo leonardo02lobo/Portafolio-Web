@@ -1,6 +1,9 @@
 ---
+import { getProjectsForSkill, skillsData } from "../data/skills";
+import { getProjects } from "../lib/github/projects";
 import CardSkills from "./CardSkills.astro";
 import TerminalWindow from "./TerminalWindow.astro";
+import Antigravity from "./icons/Antigravity.astro";
 import Claude from "./icons/Claude.astro";
 import Java from "./icons/Java.astro";
 import JavaScript from "./icons/JavaScript.astro";
@@ -9,60 +12,430 @@ import OpenAI from "./icons/OpenAI.astro";
 import Python from "./icons/Python.astro";
 import Tailwind from "./icons/Tailwind.astro";
 import TypeScript from "./icons/TypeScript.astro";
+
+const { projects } = await getProjects("all");
+
+const skillsWithProjects = skillsData.map((skill) => ({
+    ...skill,
+    projects: getProjectsForSkill(skill, projects),
+}));
 ---
 
 <div class="bg-canvas px-4 py-12 sm:px-8 lg:px-12 xl:px-20" id="skills">
     <div class="mx-auto max-w-6xl">
         <TerminalWindow title="~/skills.json" command="cat skills.json --pretty">
-            <h2 class="mb-6 text-xl font-bold text-fg sm:text-2xl">
-                <span class="text-accent" aria-hidden="true">// </span>Mi enfoque técnico
-            </h2>
+            <div class="mb-6 flex flex-wrap items-baseline justify-between gap-2">
+                <h2 class="text-xl font-bold text-fg sm:text-2xl">
+                    <span class="text-accent" aria-hidden="true">// </span>Mi enfoque técnico
+                </h2>
+                <p class="text-xs text-dim">
+                    <span class="text-accent" aria-hidden="true">$</span> selecciona una skill para inspeccionar proyectos
+                </p>
+            </div>
 
             <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
-                <CardSkills
-                    title="Python"
-                    description="Experiencia en el desarrollo de aplicaciones y scripts utilizando Python para diversas tareas, desde automatización hasta análisis de datos."
+                {
+                    skillsWithProjects.map((skill) => (
+                        <CardSkills
+                            id={skill.id}
+                            title={skill.title}
+                            description={skill.description}
+                            projectCount={skill.projects.length}
+                        >
+                            {skill.id === "python" && <Python class="h-12 w-12" />}
+                            {skill.id === "java" && <Java class="h-12 w-12" />}
+                            {skill.id === "js-ts" && (
+                                <>
+                                    <JavaScript class="h-12 w-12" />
+                                    <TypeScript class="h-12 w-12" />
+                                </>
+                            )}
+                            {skill.id === "tailwind" && <Tailwind class="h-12 w-12" />}
+                            {skill.id === "odoo" && <Odoo class="h-12 w-12" />}
+                            {skill.id === "claude" && <Claude class="h-12 w-12" />}
+                            {skill.id === "openai" && <OpenAI class="h-12 w-12" />}
+                            {skill.id === "antigravity" && <Antigravity class="h-12 w-12" />}
+                        </CardSkills>
+                    ))
+                }
+            </div>
+
+            <div
+                id="skill-inspector"
+                role="dialog"
+                aria-modal="true"
+                aria-label="Inspector de habilidad"
+                class="fixed inset-0 z-50 hidden items-center justify-center p-4 sm:p-6"
+            >
+                <div
+                    data-inspector-backdrop
+                    class="fixed inset-0 bg-canvas/80 backdrop-blur-xs"
+                    aria-hidden="true"
+                ></div>
+
+                <div
+                    data-inspector-card
+                    class="skill-eye-card relative z-10 max-h-[88vh] w-full max-w-4xl min-w-0 overflow-x-hidden overflow-y-auto rounded-md border border-accent/50 bg-canvas p-5 shadow-2xl shadow-accent/10 sm:p-6"
                 >
-                    <Python class="h-12 w-12" />
-                </CardSkills>
-                <CardSkills
-                    title="Java"
-                    description="Conocimiento en la programación orientada a objetos y desarrollo de aplicaciones utilizando Java."
-                >
-                    <Java class="h-12 w-12" />
-                </CardSkills>
-                <CardSkills
-                    title="JavaScript && TypeScript"
-                    description="Conocimiento en la programación de interactividad y funcionalidades dinámicas con JavaScript y TypeScript."
-                >
-                    <JavaScript class="h-12 w-12" />
-                    <TypeScript class="h-12 w-12" />
-                </CardSkills>
-                <CardSkills
-                    title="Tailwind CSS"
-                    description="Experiencia en el desarrollo de aplicaciones web utilizando Tailwind CSS para crear interfaces modernas y responsivas."
-                >
-                    <Tailwind class="h-12 w-12" />
-                </CardSkills>
-                <CardSkills
-                    title="Odoo (17, 18 & 19)"
-                    description="+1 año de experiencia en desarrollo, personalización e integración de módulos sobre Odoo 17, 18 y 19, tanto en ediciones Community como Enterprise."
-                >
-                    <Odoo class="h-12 w-12" />
-                </CardSkills>
-                <CardSkills
-                    title="Claude"
-                    description="Uso de Claude como asistente en el desarrollo: revisión y refactorización de código, exploración de tecnologías nuevas y apoyo al aprendizaje."
-                >
-                    <Claude class="h-12 w-12" />
-                </CardSkills>
-                <CardSkills
-                    title="ChatGPT && OpenAI"
-                    description="Uso de ChatGPT para consulta técnica, depuración de errores y contraste de soluciones durante el desarrollo."
-                >
-                    <OpenAI class="h-12 w-12" />
-                </CardSkills>
+                    <div class="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-line pb-3">
+                        <p class="text-xs text-dim sm:text-sm">
+                            <span class="text-accent" aria-hidden="true">$</span> inspect --skill=<span
+                                id="skill-inspector-slug"
+                                class="font-bold text-accent-2"
+                            ></span>
+                        </p>
+                        <button
+                            id="skill-inspector-close"
+                            type="button"
+                            class="cursor-pointer rounded border border-line px-2.5 py-1 text-xs text-dim transition hover:border-accent hover:text-accent"
+                        >
+                            <span aria-hidden="true">$</span> close
+                        </button>
+                    </div>
+
+                {
+                    skillsWithProjects.map((skill) => (
+                        <div data-skill-panel={skill.id} class="hidden min-w-0 max-w-full">
+                            <div class="mb-5 space-y-3">
+                                <h3 class="text-lg font-bold text-fg sm:text-xl">
+                                    <span class="text-accent" aria-hidden="true">▸ </span>
+                                    {skill.title}
+                                </h3>
+                                <p class="text-sm leading-relaxed text-fg/85">
+                                    {skill.extendedDescription}
+                                </p>
+                                <ul class="flex flex-wrap gap-2">
+                                    {skill.highlights.map((item) => (
+                                        <li class="rounded border border-line bg-surface px-2.5 py-1 text-xs text-accent-2">
+                                            --{item.toLowerCase().replace(/\s+/g, "-")}
+                                        </li>
+                                    ))}
+                                </ul>
+                            </div>
+
+                            {skill.projects.length > 0 ? (
+                                <div class="min-w-0 max-w-full border-t border-line pt-4" data-carousel>
+                                    <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
+                                        <p class="text-xs text-dim">
+                                            <span class="text-accent" aria-hidden="true">$</span> ls ./proyectos --skill={skill.id} ({skill.projects.length})
+                                        </p>
+                                        <div class="flex items-center gap-2">
+                                            <span
+                                                data-carousel-status
+                                                aria-live="polite"
+                                                class="mr-1 text-xs text-dim"
+                                            >
+                                                1 / {skill.projects.length}
+                                            </span>
+                                            <button
+                                                type="button"
+                                                data-carousel-prev
+                                                aria-label="Proyecto anterior"
+                                                class="cursor-pointer rounded border border-line px-2.5 py-1 text-xs text-fg transition hover:border-accent hover:text-accent disabled:cursor-not-allowed disabled:opacity-40"
+                                            >
+                                                ← prev
+                                            </button>
+                                            <button
+                                                type="button"
+                                                data-carousel-next
+                                                aria-label="Siguiente proyecto"
+                                                class="cursor-pointer rounded border border-line px-2.5 py-1 text-xs text-fg transition hover:border-accent hover:text-accent disabled:cursor-not-allowed disabled:opacity-40"
+                                            >
+                                                next →
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <div data-carousel-viewport class="w-full max-w-full overflow-hidden pb-1">
+                                        <div
+                                            data-carousel-track
+                                            tabindex="0"
+                                            role="region"
+                                            aria-label={`Proyectos asociados a ${skill.title}`}
+                                            class="flex gap-4 transition-transform duration-300 ease-out motion-reduce:transition-none"
+                                        >
+                                        {skill.projects.map((project) => (
+                                            <article
+                                                data-carousel-slide
+                                                class="flex w-full shrink-0 snap-start flex-col gap-3 rounded-md border border-line bg-surface p-4 sm:w-[calc(50%-0.5rem)]"
+                                            >
+                                                <div class="min-w-0">
+                                                    <h4 class="truncate text-sm font-bold text-fg sm:text-base">
+                                                        <span class="text-accent" aria-hidden="true">▸ </span>
+                                                        {project.name}
+                                                    </h4>
+                                                    <p class="truncate text-xs text-dim">{project.fullName}</p>
+                                                </div>
+
+                                                {project.description && (
+                                                    <p class="line-clamp-3 text-xs leading-relaxed text-fg/80 sm:text-sm">
+                                                        {project.description}
+                                                    </p>
+                                                )}
+
+                                                {project.skills.length > 0 && (
+                                                    <ul class="flex flex-wrap gap-1.5">
+                                                        {project.skills.slice(0, 4).map((tag) => (
+                                                            <li class="rounded border border-line px-2 py-0.5 text-xs text-accent-2">
+                                                                --{tag.toLowerCase().replace(/\s+/g, "-")}
+                                                            </li>
+                                                        ))}
+                                                    </ul>
+                                                )}
+
+                                                <div class="mt-auto flex flex-wrap items-center gap-4 pt-1 text-xs sm:text-sm">
+                                                    <a
+                                                        href={project.url}
+                                                        target="_blank"
+                                                        rel="noopener noreferrer"
+                                                        class="font-medium text-accent transition hover:underline"
+                                                    >
+                                                        <span aria-hidden="true">$</span> ver repo
+                                                        <span class="sr-only">de {project.name} en GitHub</span>
+                                                    </a>
+                                                    {project.homepage && (
+                                                        <a
+                                                            href={project.homepage}
+                                                            target="_blank"
+                                                            rel="noopener noreferrer"
+                                                            class="font-medium text-accent-2 transition hover:underline"
+                                                        >
+                                                            <span aria-hidden="true">$</span> abrir demo
+                                                            <span class="sr-only">de {project.name}</span>
+                                                        </a>
+                                                    )}
+                                                </div>
+                                            </article>
+                                        ))}
+                                        </div>
+                                    </div>
+                                </div>
+                            ) : (
+                                <p class="border-t border-line pt-4 text-xs text-dim sm:text-sm">
+                                    <span class="text-warn" aria-hidden="true">! </span>
+                                    Competencia transversal aplicada en el flujo diario de desarrollo sin repositorio público único vinculado.
+                                </p>
+                            )}
+                        </div>
+                    ))
+                }
+                </div>
             </div>
         </TerminalWindow>
     </div>
 </div>
+
+<script>
+    const triggers = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-skill-trigger]"));
+    const inspector = document.querySelector<HTMLElement>("#skill-inspector");
+    const backdrop = document.querySelector<HTMLElement>("[data-inspector-backdrop]");
+    const card = document.querySelector<HTMLElement>("[data-inspector-card]");
+    const inspectorSlug = document.querySelector<HTMLElement>("#skill-inspector-slug");
+    const closeBtn = document.querySelector<HTMLButtonElement>("#skill-inspector-close");
+    const panels = Array.from(document.querySelectorAll<HTMLElement>("[data-skill-panel]"));
+
+    const reducedMotion = () =>
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    let activeSkillId: string | null = null;
+    let lastTrigger: HTMLButtonElement | null = null;
+    let isClosing = false;
+
+    function syncCarousel(carousel: HTMLElement) {
+        const viewport = carousel.querySelector<HTMLElement>("[data-carousel-viewport]");
+        const track = carousel.querySelector<HTMLElement>("[data-carousel-track]");
+        const slides = Array.from(carousel.querySelectorAll<HTMLElement>("[data-carousel-slide]"));
+        const prevBtn = carousel.querySelector<HTMLButtonElement>("[data-carousel-prev]");
+        const nextBtn = carousel.querySelector<HTMLButtonElement>("[data-carousel-next]");
+        const status = carousel.querySelector<HTMLElement>("[data-carousel-status]");
+
+        if (!viewport || !track || slides.length === 0) return;
+
+        let currentIndex = 0;
+
+        const getVisibleCount = () => (window.innerWidth >= 640 && slides.length > 1 ? 2 : 1);
+
+        const update = () => {
+            const visibleCount = getVisibleCount();
+            const maxIndex = Math.max(0, slides.length - visibleCount);
+            currentIndex = Math.max(0, Math.min(maxIndex, currentIndex));
+
+            const slideWidth = slides[0].offsetWidth;
+            const offset = slideWidth > 0 ? currentIndex * (slideWidth + 16) : 0;
+            track.style.transform = `translate3d(-${offset}px, 0, 0)`;
+
+            if (status) {
+                const start = currentIndex + 1;
+                const end = Math.min(slides.length, currentIndex + visibleCount);
+                status.textContent =
+                    visibleCount > 1 && end > start
+                        ? `${start}-${end} / ${slides.length}`
+                        : `${start} / ${slides.length}`;
+            }
+            if (prevBtn) prevBtn.disabled = currentIndex <= 0;
+            if (nextBtn) nextBtn.disabled = currentIndex >= maxIndex;
+        };
+
+        const stepBy = (direction: number) => {
+            const visibleCount = getVisibleCount();
+            const maxIndex = Math.max(0, slides.length - visibleCount);
+            currentIndex = Math.max(0, Math.min(maxIndex, currentIndex + direction));
+            update();
+        };
+
+        carousel.addEventListener("carousel:reset", () => {
+            currentIndex = 0;
+            update();
+        });
+        carousel.addEventListener("carousel:update", update);
+
+        prevBtn?.addEventListener("click", () => stepBy(-1));
+        nextBtn?.addEventListener("click", () => stepBy(1));
+        viewport.addEventListener("keydown", (event) => {
+            if (event.key === "ArrowLeft") {
+                event.preventDefault();
+                stepBy(-1);
+            } else if (event.key === "ArrowRight") {
+                event.preventDefault();
+                stepBy(1);
+            }
+        });
+
+        let touchStartX = 0;
+        viewport.addEventListener(
+            "touchstart",
+            (event) => {
+                touchStartX = event.changedTouches[0]?.clientX ?? 0;
+            },
+            { passive: true },
+        );
+        viewport.addEventListener(
+            "touchend",
+            (event) => {
+                const deltaX = (event.changedTouches[0]?.clientX ?? 0) - touchStartX;
+                if (Math.abs(deltaX) > 40) {
+                    stepBy(deltaX < 0 ? 1 : -1);
+                }
+            },
+            { passive: true },
+        );
+        window.addEventListener("resize", update);
+
+        update();
+    }
+
+    document.querySelectorAll<HTMLElement>("[data-carousel]").forEach(syncCarousel);
+
+    function finishClose() {
+        isClosing = false;
+        activeSkillId = null;
+        inspector?.classList.add("hidden");
+        inspector?.classList.remove("flex");
+        card?.classList.remove("skill-eye-open", "skill-eye-close");
+        backdrop?.classList.remove("skill-backdrop-open", "skill-backdrop-close");
+        document.body.style.overflow = "";
+
+        for (const btn of triggers) {
+            btn.dataset.active = "false";
+            btn.setAttribute("aria-pressed", "false");
+            btn.setAttribute("aria-expanded", "false");
+        }
+        for (const panel of panels) {
+            panel.classList.add("hidden");
+        }
+
+        lastTrigger?.focus();
+        lastTrigger = null;
+    }
+
+    function closeInspector() {
+        if (!activeSkillId || isClosing) return;
+
+        if (reducedMotion() || !card || !inspector) {
+            finishClose();
+            return;
+        }
+
+        isClosing = true;
+        card.classList.remove("skill-eye-open");
+        backdrop?.classList.remove("skill-backdrop-open");
+        // Forzar reflow para reiniciar la animación de cierre limpiamente.
+        void card.offsetWidth;
+        card.classList.add("skill-eye-close");
+        backdrop?.classList.add("skill-backdrop-close");
+
+        let done = false;
+        const onEnd = () => {
+            if (done) return;
+            done = true;
+            card.removeEventListener("animationend", onEnd);
+            finishClose();
+        };
+        card.addEventListener("animationend", onEnd, { once: true });
+        window.setTimeout(onEnd, 260);
+    }
+
+    function openSkill(skillId: string, triggerBtn: HTMLButtonElement) {
+        if (isClosing) return;
+        if (activeSkillId === skillId) {
+            closeInspector();
+            return;
+        }
+
+        activeSkillId = skillId;
+        lastTrigger = triggerBtn;
+
+        for (const btn of triggers) {
+            const isMatch = btn.dataset.skillTrigger === skillId;
+            btn.dataset.active = isMatch ? "true" : "false";
+            btn.setAttribute("aria-pressed", isMatch ? "true" : "false");
+            btn.setAttribute("aria-expanded", isMatch ? "true" : "false");
+        }
+
+        for (const panel of panels) {
+            const isMatch = panel.dataset.skillPanel === skillId;
+            panel.classList.toggle("hidden", !isMatch);
+        }
+
+        if (inspectorSlug) inspectorSlug.textContent = skillId;
+
+        if (inspector && card) {
+            inspector.classList.remove("hidden");
+            inspector.classList.add("flex");
+            document.body.style.overflow = "hidden";
+
+            const activeCarousel = inspector.querySelector<HTMLElement>(
+                `[data-skill-panel="${skillId}"] [data-carousel]`,
+            );
+            requestAnimationFrame(() => {
+                activeCarousel?.dispatchEvent(new CustomEvent("carousel:reset"));
+            });
+
+            card.classList.remove("skill-eye-close", "skill-eye-open");
+            backdrop?.classList.remove("skill-backdrop-close", "skill-backdrop-open");
+
+            if (!reducedMotion()) {
+                void card.offsetWidth;
+                card.classList.add("skill-eye-open");
+                backdrop?.classList.add("skill-backdrop-open");
+            }
+
+            closeBtn?.focus();
+        }
+    }
+
+    for (const btn of triggers) {
+        btn.addEventListener("click", () => {
+            const id = btn.dataset.skillTrigger;
+            if (id) openSkill(id, btn);
+        });
+    }
+
+    closeBtn?.addEventListener("click", closeInspector);
+    backdrop?.addEventListener("click", closeInspector);
+    document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && activeSkillId) {
+            closeInspector();
+        }
+    });
+</script>

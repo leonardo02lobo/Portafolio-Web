@@ -36,6 +36,7 @@ export interface ProjectOverride {
     title?: string;
     description?: string;
     imageUrl?: string;
+    homepage?: string | null;
     skills?: string[];
 }
 

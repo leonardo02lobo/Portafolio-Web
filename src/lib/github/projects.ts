@@ -3,6 +3,7 @@ import snapshot from "../../data/projects.snapshot.json";
 import { githubFetch, getUsername, mapWithLimit } from "./client";
 import { readFresh, readStale, write } from "./cache";
 import {
+    applyOverrides,
     isShowable,
     normalizeCollaborators,
     normalizeRepo,
@@ -110,11 +111,12 @@ async function loadAll(): Promise<{ projects: Project[]; source: ProjectsSource 
  */
 export async function getProjects(scope: "featured" | "all"): Promise<ProjectsResult> {
     const { projects, source } = await loadAll();
+    const curated = applyOverrides(projects, projectsConfig);
 
     const ordered =
         scope === "featured"
-            ? orderByFeatured(projects, projectsConfig)
-            : orderByUpdated(projects);
+            ? orderByFeatured(curated, projectsConfig)
+            : orderByUpdated(curated);
 
     return { projects: ordered, source };
 }

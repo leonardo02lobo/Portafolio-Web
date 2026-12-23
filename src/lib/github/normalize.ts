@@ -59,7 +59,7 @@ export function normalizeRepo(
         fullName: repo.full_name,
         description: override.description ?? repo.description ?? "",
         url: repo.html_url,
-        homepage: repo.homepage || null,
+        homepage: override.homepage !== undefined ? override.homepage : (repo.homepage || null),
         imageUrl: override.imageUrl ?? null,
         stars: repo.stargazers_count,
         forks: repo.forks_count,
@@ -71,6 +71,26 @@ export function normalizeRepo(
         isArchived: repo.archived,
         collaborators,
     };
+}
+
+/**
+ * Aplica los overrides locales también cuando los datos provienen del snapshot
+ * estático o de caché, evitando editar projects.snapshot.json a mano.
+ */
+export function applyOverrides(projects: Project[], config: ProjectsConfig): Project[] {
+    return projects.map((project) => {
+        const override = config.overrides[project.slug];
+        if (!override) return project;
+
+        return {
+            ...project,
+            name: override.title ?? project.name,
+            description: override.description ?? project.description,
+            imageUrl: override.imageUrl ?? project.imageUrl,
+            homepage: override.homepage !== undefined ? override.homepage : project.homepage,
+            skills: override.skills ?? project.skills,
+        };
+    });
 }
 
 /**
